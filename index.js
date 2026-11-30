@@ -14,7 +14,7 @@ app.use(
 );
 app.use(express.json());
 
-app.get("/todos", async (req, res, next) => {
+app.get("/todos/:userId", async (req, res, next) => {
   try {
     const db = await connectMongoDB();
     const todos = await db.collection("todos").find().toArray();
