@@ -15,9 +15,11 @@ app.use(
 app.use(express.json());
 
 app.get("/todos/:userId", async (req, res, next) => {
+  const { userId } = req.params;
+  if(!userId) return res.status(400).json({ message: "User ID is required" });
   try {
     const db = await connectMongoDB();
-    const todos = await db.collection("todos").find().toArray();
+    const todos = await db.collection("todos").find({ userId }).toArray();
     res.json(todos);
   } catch (err) {
     next(err);
