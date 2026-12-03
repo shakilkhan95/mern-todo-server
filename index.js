@@ -2,6 +2,7 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import { connectMongoDB } from "./config/db.js";
+import { ObjectId } from "mongodb";
 
 const app = express();
 const port = process.env.PORT;
@@ -21,6 +22,21 @@ app.get("/todos/:userId", async (req, res, next) => {
     const db = await connectMongoDB();
     const todos = await db.collection("todos").find({ userId }).toArray();
     res.json(todos);
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.get("/todos/:userId/:todoId", async (req, res, next) => {
+  const { userId, todoId } = req.params;
+  if(!userId || !todoId) return res.status(400).json({ message: "User ID and Todo ID are required" });
+  try {
+    const db = await connectMongoDB();
+    const todo = await db.collection("todos").findOne({ userId, _id: new ObjectId(todoId) });
+    if (!todo) {
+      return res.status(404).json({ message: "Todo not found" });
+    }
+    res.json(todo);
   } catch (err) {
     next(err);
   }
